@@ -1,0 +1,37 @@
+version: '3.8'
+
+services:
+  backend:
+    build: .
+    container_name: rag-backend
+    ports:
+      - "8000:8000"
+    environment:
+      - OPENAI_API_KEY=${OPENAI_API_KEY}
+    volumes:
+      - ./data:/app/data
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+
+  # Optional: Add a frontend container if you want to serve the React app
+  # frontend:
+  #   image: node:18-alpine
+  #   container_name: rag-frontend
+  #   working_dir: /app
+  #   volumes:
+  #     - ./frontend:/app
+  #   ports:
+  #     - "3000:3000"
+  #   command: sh -c "npm install && npm start"
+  #   depends_on:
+  #     - backend
+  #   environment:
+  #     - REACT_APP_API_BASE_URL=http://localhost:8000
+
+volumes:
+  data:
